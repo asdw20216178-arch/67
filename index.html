@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>67飲料店 | 67 BEVERAGE LAB - 海風輕拂的果茶實驗室</title>
+    
+    <!-- Google Fonts: Noto Sans TC & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <!-- Lenis Smooth Scroll -->
+    <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        ocean: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                            deep: '#082f49'
+                        },
+                        citrus: {
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                        },
+                        botanical: {
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Utilities & Glassmorphism */
+        body {
+            background-color: #f0f9ff;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+
+        /* WebGL Canvas Fixed Background */
+        #ocean-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: auto;
+        }
+
+        /* Content Layer above WebGL */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .interactive-area {
+            pointer-events: auto;
+        }
+
+        /* Glassmorphism Cards (Hero Dark Ocean Glass & Content Crisp Light Glass) */
+        .glass-hero {
+            background: rgba(8, 47, 73, 0.42);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 25px 50px -12px rgba(8, 47, 73, 0.35);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 20px 45px -15px rgba(2, 132, 199, 0.16);
+        }
+
+        .glass-panel-light {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(186, 230, 253, 0.9);
+            box-shadow: 0 25px 50px -12px rgba(8, 47, 73, 0.35);
+        }
+
+        /* Luminous Medallion for Logo (makes white background of Gemini_Generated_Image_2j5y4n2j5y4n2j5y.jpg blend cleanly) */
+        .logo-medallion {
+            background: radial-gradient(circle, #ffffff 66%, rgba(240, 249, 255, 0.96) 100%);
+            box-shadow: 0 12px 45px rgba(14, 165, 233, 0.38), inset 0 0 18px rgba(255, 255, 255, 1);
+        }
+        
+        .logo-blend {
+            mix-blend-mode: multiply;
+            opacity: 1 !important;
+        }
+
+        /* Ensure all showcased photos are always crisp and visible */
+        .showcase-photo {
+            opacity: 1 !important;
+            display: block;
+            width: 100%;
+            object-fit: cover;
+        }
+
+        /* Floating Animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e0f2fe;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #0ea5e9, #f97316);
+            border-radius: 9999px;
+        }
+
+        /* Hotspot Pulse */
+        @keyframes pulseRing {
+            0% { transform: scale(0.85); opacity: 0.95; }
+            70% { transform: scale(1.75); opacity: 0; }
+            100% { transform: scale(1.75); opacity: 0; }
+        }
+        .hotspot-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            border: 2px solid #f97316;
+            animation: pulseRing 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-citrus-500 selection:text-white">
+
+    <!-- WebGL Interactive Liquid Ocean Canvas -->
+    <canvas id="ocean-canvas"></canvas>
+
+    <!-- Floating Navigation Bar -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-500 px-4 sm:px-8 py-4 interactive-area">
+        <div class="max-w-7xl mx-auto glass-panel rounded-full px-5 py-2.5 flex items-center justify-between">
+            <!-- Brand Logo & Name -->
+            <a href="#hero" class="flex items-center gap-3 group">
+                <div class="w-11 h-11 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-sm border border-ocean-100 group-hover:scale-105 transition-transform p-1">
+                    <img data-asset="logo" src="Gemini_Generated_Image_2j5y4n2j5y4n2j5y.jpg" alt="67飲料店 Logo" class="w-full h-full object-contain logo-blend" onerror="handleImageFallback(this, 'logo')">
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-black text-lg tracking-wider text-ocean-deep leading-none">67飲料店</span>
+                    <span class="text-[10px] tracking-[0.2em] text-ocean-600 font-bold uppercase mt-0.5">67 Beverage Lab</span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-bold text-slate-700">
+                <a href="#story" class="hover:text-ocean-600 transition-colors">品牌故事</a>
+                <a href="#menu" class="hover:text-ocean-600 transition-colors">招牌飲品</a>
+                <a href="#store" class="hover:text-ocean-600 transition-colors">門市資訊</a>
+            </nav>
+
+            <!-- CTA Button -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="document.getElementById('local-asset-picker').click()" title="在沙盒預覽時，可點此一次選取本機3張圖即時顯示" class="bg-ocean-50 hover:bg-ocean-100 border border-ocean-200 text-ocean-800 text-xs font-bold px-3.5 py-2.5 rounded-full transition-all flex items-center gap-1.5">
+                    <i class="fa-regular fa-images text-ocean-600"></i>
+                    <span class="hidden sm:inline">載入本機圖片</span>
+                </button>
+                <input id="local-asset-picker" type="file" accept="image/*" multiple class="hidden" onchange="handleLocalFilesSelected(event)">
+                <button onclick="openOrderModal()" class="bg-gradient-to-r from-citrus-500 to-citrus-600 hover:from-citrus-400 hover:to-citrus-500 text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-lg shadow-citrus-500/30 transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2">
+                    <i class="fa-solid fa-mug-hot"></i>
+                    <span>線上預訂</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Scrollytelling Wrapper -->
+    <main class="content-wrapper">
+
+        <!-- SECTION 1: HERO (Full-screen WebGL Liquid Ocean + Logo Gemini_Generated_Image_2j5y4n2j5y4n2j5y.jpg) -->
+        <section id="hero" class="min-h-screen flex flex-col items-center justify-center px-4 pt-24 pb-16 relative">
+            <div class="text-center max-w-3xl mx-auto flex flex-col items-center interactive-area">
+                <!-- Interactive Ripple Hint Badge -->
+                <div class="hero-stagger inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-hero text-xs sm:text-sm text-white font-medium mb-7">
+                    <span class="w-2 h-2 rounded-full bg-ocean-400 animate-ping"></span>
+                    <span>滑動游標或輕觸海面，體驗互動液態漣漪</span>
+                </div>
+
+                <!-- Central Brand Logo Display (Gemini_Generated_Image_2j5y4n2j5y4n2j5y.jpg) -->
+                <div class="hero-stagger relative mb-7 animate-float">
+                    <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full logo-medallion flex items-center justify-center p-4 mx-auto border-2 border-white">
+                        <img data-asset="logo" src="Gemini_Generated_Image_2j5y4n2j5y4n2j5y.jpg" alt="67飲料店 品牌標誌" class="w-full h-full object-contain logo-blend scale-110" onerror="handleImageFallback(this, 'logo')">
+                    </div>
+                    <!-- Decorative Citrus & Botanical Glow -->
+                    <div class="absolute -inset-4 rounded-full bg-gradient-to-tr from-citrus-400/35 via-botanical-400/30 to-ocean-400/45 blur-xl -z-10"></div>
+                </div>
+
+                <!-- Brand Title -->
+                <h1 class="hero-stagger text-5xl sm:text-7xl font-black tracking-tight text-white mb-4 drop-shadow-[0_4px_20px_rgba(8,47,73,0.55)]">
+                    67<span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-200 via-emerald-200 to-amber-200">飲料店</span>
+                </h1>
+                
+                <p class="hero-stagger text-base sm:text-xl text-white font-medium max-w-xl leading-relaxed mb-9 drop-shadow-[0_2px_12px_rgba(8,47,73,0.6)]">
+                    海風輕拂的果茶實驗室 · 每一口都是純粹的液態陽光
+                </p>
+
+                <!-- Hero Actions -->
+                <div class="hero-stagger flex flex-wrap items-center justify-center gap-4">
+                    <button onclick="openOrderModal()" class="px-8 py-4 rounded-full bg-gradient-to-r from-citrus-500 to-amber-500 hover:from-citrus-400 hover:to-amber-400 text-white font-bold text-base shadow-xl shadow-citrus-600/35 transition-all transform hover:scale-105 flex items-center gap-2.5">
+                        <span>立即預訂</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <a href="#menu" class="px-8 py-4 rounded-full glass-hero hover:bg-white/25 text-white font-bold text-base transition-all flex items-center gap-2">
+                        <span>探索招牌飲品</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Scroll Down Indicator -->
+            <a href="#story" class="interactive-area mt-12 sm:mt-0 sm:absolute sm:bottom-7 sm:left-1/2 sm:-translate-x-1/2 flex flex-col items-center gap-2 text-white/95 hover:text-white transition-colors group drop-shadow">
+                <span class="text-xs tracking-[0.25em] uppercase font-bold">向下捲動 一鏡探索</span>
+                <div class="w-6 h-10 rounded-full border-2 border-white/75 flex justify-center p-1.5">
+                    <div class="w-1.5 h-2.5 bg-white rounded-full animate-bounce"></div>
+                </div>
+            </a>
+        </section>
+
+        <!-- SECTION 2: BRAND STORY (品牌故事) -->
+        <section id="story" class="min-h-screen flex items-center py-24 px-4 sm:px-8 relative">
+            <div class="max-w-6xl mx-auto w-full interactive-area">
+                <div class="glass-panel rounded-[2.5rem] p-8 sm:p-14 lg:p-16 relative overflow-hidden">
+                    <!-- Subtle Ambient Orbs -->
+                    <div class="absolute -top-24 -right-24 w-72 h-72 bg-citrus-400/15 rounded-full blur-3xl pointer-events-none"></div>
+                    <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-ocean-400/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
+                        <!-- Left Column: Story Narrative -->
+                        <div class="lg:col-span-7 space-y-6 story-reveal">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-ocean-100 border border-ocean-200 text-ocean-800 text-xs font-extrabold tracking-widest uppercase">
+                                <i class="fa-solid fa-water text-ocean-600"></i>
+                                <span>OUR STORY · 品牌故事</span>
+                            </div>
+
+                            <h2 class="text-3xl sm:text-5xl font-black text-ocean-deep leading-tight">
+                                誕生於港都海濱 67 號，<br>
+                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-ocean-600 via-botanical-600 to-citrus-500">揉合果園陽光與海洋清涼</span>
+                            </h2>
+
+                            <p class="text-slate-700 text-base sm:text-lg leading-relaxed font-medium">
+                                「67飲料店」起源於高雄前鎮海濱旁的一間白色小鋪。我們將鮮切果園柑橘、手刷高山茶韻與如山泉般清澈的微氣泡完美交融，打造出專屬港都的清爽風味。
+                            </p>
+
+                            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+                                就像我們的品牌標誌——一杯盛滿鮮橙、翠綠茶葉與蔚藍浪花的飲品，我們堅持不添加人工香精與濃縮果露，只用真實水果與現萃原茶，陪你度過每一個需要被療癒的日常時刻。
+                            </p>
+
+                            <!-- 3 Core Brand Pillars -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3">
+                                <div class="p-4 rounded-2xl bg-ocean-50/80 border border-ocean-100 text-center">
+                                    <div class="w-11 h-11 mx-auto mb-2.5 rounded-xl bg-citrus-100 text-citrus-600 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-lemon"></i>
+                                    </div>
+                                    <div class="font-extrabold text-ocean-deep text-sm sm:text-base">鮮果冷萃</div>
+                                    <div class="text-xs text-slate-600 mt-1">每日清晨手切當季鮮果</div>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-ocean-50/80 border border-ocean-100 text-center">
+                                    <div class="w-11 h-11 mx-auto mb-2.5 rounded-xl bg-botanical-100 text-botanical-600 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-leaf"></i>
+                                    </div>
+                                    <div class="font-extrabold text-ocean-deep text-sm sm:text-base">手刷茶韻</div>
+                                    <div class="text-xs text-slate-600 mt-1">高山原葉現萃與京都抹茶</div>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-ocean-50/80 border border-ocean-100 text-center">
+                                    <div class="w-11 h-11 mx-auto mb-2.5 rounded-xl bg-ocean-100 text-ocean-600 flex items-center justify-center text-lg">
+                                        <i class="fa-solid fa-droplet"></i>
+                                    </div>
+                                    <div class="font-extrabold text-ocean-deep text-sm sm:text-base">海洋微氣泡</div>
+                                    <div class="text-xs text-slate-600 mt-1">活水冰鎮喚醒味蕾層次</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Framed Brand Logo & Philosophy Showcase -->
+                        <div class="lg:col-span-5 story-reveal">
+                            <div class="relative rounded-3xl p-8 bg-gradient-to-br from-white via-ocean-50 to-orange-50/70 border border-ocean-200/80 shadow-xl text-slate-800 flex flex-col items-center text-center">
+                                <div class="w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center mb-5">
+                                    <img data-asset="logo" src="Gemini_Generated_Image_2j5y4n2j5y4n2j5y.jpg" alt="67飲料店 品牌核心標誌" class="w-full h-full object-contain logo-blend" onerror="handleImageFallback(this, 'logo')">
+                                </div>
+                                <span class="px-3.5 py-1 rounded-full bg-ocean-100 text-ocean-800 text-xs font-extrabold tracking-widest uppercase mb-2">
+                                    PURE · FRESH · NATURAL
+                                </span>
+                                <h3 class="text-xl font-black text-ocean-deep">67 黃金鮮萃比例</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
+                                    6 分鮮果茶香 × 7 分微涼氣泡浪花，調和出恰到好處的輕盈甜度與回甘尾韻。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: SIGNATURE DRINKS SHOWCASE (飲料種類) -->
+        <section id="menu" class="min-h-screen py-24 px-4 sm:px-8 relative">
+            <div class="max-w-7xl mx-auto interactive-area">
+                <!-- Section Header -->
+                <div class="text-center max-w-2xl mx-auto mb-10 menu-reveal">
+                    <div class="glass-panel rounded-3xl px-6 py-7 sm:px-10 sm:py-8">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-citrus-100 border border-citrus-200 text-citrus-600 text-xs font-extrabold tracking-widest uppercase mb-3">
+                            <i class="fa-solid fa-sparkles"></i>
+                            <span>SIGNATURE DRINKS · 飲料種類</span>
+                        </div>
+                        <h2 class="text-3xl sm:text-5xl font-black text-ocean-deep mb-3">
+                            六款職人招牌特調
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base">
+                            點擊分類標籤、照片上的數字圓點或飲品卡片，探索每杯飲品的風味細節並一鍵加入預訂。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Interactive Beverage Category Filter Tabs -->
+                <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-12 menu-reveal">
+                    <button onclick="filterCategory('all', this)" class="cat-tab active px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-ocean-500 to-ocean-600 text-white shadow-lg shadow-ocean-500/30 transition-all">
+                        全部特調 (6)
+                    </button>
+                    <button onclick="filterCategory('fruit', this)" class="cat-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold glass-panel text-ocean-deep hover:bg-white transition-all">
+                        鮮果特調
+                    </button>
+                    <button onclick="filterCategory('tea', this)" class="cat-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold glass-panel text-ocean-deep hover:bg-white transition-all">
+                        原葉冷泡
+                    </button>
+                    <button onclick="filterCategory('cream', this)" class="cat-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold glass-panel text-ocean-deep hover:bg-white transition-all">
+                        醇厚奶蓋
+                    </button>
+                    <button onclick="filterCategory('sparkling', this)" class="cat-tab px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold glass-panel text-ocean-deep hover:bg-white transition-all">
+                        氣泡飲
+                    </button>
+                </div>
+
+                <!-- SHOWCASE SERIES 1: Gemini_Generated_Image_uzoi24uzoi24uzoi.jpg -->
+                <div id="series-block-1" class="glass-panel rounded-[2.25rem] p-6 sm:p-10 mb-14 menu-reveal">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <!-- Photo Frame for Gemini_Generated_Image_uzoi24uzoi24uzoi.jpg -->
+                        <div class="lg:col-span-7 relative rounded-2xl overflow-hidden shadow-xl border-2 border-ocean-100 bg-ocean-50">
+                            <img data-asset="series1" src="Gemini_Generated_Image_uzoi24uzoi24uzoi.jpg" alt="1. 紅豆抹茶拿鐵、2. 高山冷泡烏龍、3. 鮮芒百香冰沙" class="showcase-photo aspect-[16/10] sm:h-[440px]" onerror="handleImageFallback(this, 'series1')">
+                            
+                            <!-- Placeholder prompt shown ONLY if local file cannot be read in isolated preview -->
+                            <div id="placeholder-series1" class="hidden absolute inset-0 bg-gradient-to-br from-ocean-50 via-white to-botanical-50 flex flex-col items-center justify-center p-6 text-center">
+                                <div class="w-14 h-14 rounded-2xl bg-ocean-100 text-ocean-600 flex items-center justify-center text-2xl mb-3">
+                                    <i class="fa-regular fa-image"></i>
+                                </div>
+                                <p class="font-extrabold text-ocean-deep text-base">飲品展示圖 1（Gemini_Generated_Image_uzoi24uzoi24uzoi.jpg）</p>
+                                <p class="text-xs text-slate-500 mt-1 max-w-sm">線上沙盒無法直接讀取您的本機資料夾，請點擊下方按鈕載入您的照片，或下載 HTML 與圖片放於同資料夾即可自動顯示。</p>
+                                <button onclick="document.getElementById('local-asset-picker').click()" class="mt-4 px-5 py-2.5 rounded-full bg-ocean-600 hover:bg-ocean-500 text-white text-xs font-bold shadow">
+                                    選取本機圖片預覽
+                                </button>
+                            </div>
+
+                            <div class="photo-overlay-ui absolute inset-0 bg-gradient-to-t from-ocean-deep/65 via-transparent to-transparent pointer-events-none"></div>
+
+                            <!-- Hotspot 1: 紅豆抹茶拿鐵 (Left) -->
+                            <button onclick="highlightDrink('matcha')" style="left: 28%; top: 58%;" class="photo-overlay-ui hotspot-pulse absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-botanical-500 border-2 border-white text-white font-black text-sm flex items-center justify-center shadow-xl hover:scale-110 transition-transform" title="1. 紅豆抹茶拿鐵">
+                                1
+                            </button>
+                            <!-- Hotspot 2: 高山冷泡烏龍 (Center) -->
+                            <button onclick="highlightDrink('oolong')" style="left: 50%; top: 52%;" class="photo-overlay-ui hotspot-pulse absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-ocean-500 border-2 border-white text-white font-black text-sm flex items-center justify-center shadow-xl hover:scale-110 transition-transform" title="2. 高山冷泡烏龍">
+                                2
+                            </button>
+                            <!-- Hotspot 3: 鮮芒百香冰沙 (Right) -->
+                            <button onclick="highlightDrink('mango')" style="left: 72%; top: 54%;" class="photo-overlay-ui hotspot-pulse absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-citrus-500 border-2 border-white text-white font-black text-sm flex items-center justify-center shadow-xl hover:scale-110 transition-transform" title="3. 鮮芒百香冰沙">
+                                3
+                            </button>
+
+                            <div class="photo-overlay-ui absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-white">
+                                <span class="px-3.5 py-1.5 rounded-full bg-ocean-deep/75 backdrop-blur-md font-semibold">手刷茶韻與熱帶鮮果系列</span>
+                                <span class="hidden sm:inline px-3 py-1.5 rounded-full bg-white/25 backdrop-blur-md">點擊數字查看風味筆記</span>
+                            </div>
+                        </div>
+
+                        <!-- 3 Drink Cards for Series 1 -->
+                        <div class="lg:col-span-5 space-y-4">
+                            <!-- Drink 1 -->
+                            <div id="card-matcha" data-category="cream" onclick="highlightDrink('matcha')" class="drink-card cursor-pointer p-5 rounded-2xl bg-ocean-50/85 hover:bg-white border border-ocean-100 transition-all">
+                                <div class="flex justify-between items-start gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-7 h-7 rounded-full bg-botanical-500 text-white font-bold text-xs flex items-center justify-center shrink-0">1</span>
+                                        <div>
+                                            <h3 class="font-extrabold text-lg text-ocean-deep">紅豆抹茶拿鐵</h3>
+                                            <p class="text-xs text-botanical-600 font-bold">醇厚奶蓋 · 建議：微糖 / 少冰</p>
+                                        </div>
+                                    </div>
+                                    <span class="font-black text-lg text-citrus-600">NT$ 85</span>
+                                </div>
+                                <p class="text-slate-600 text-xs sm:text-sm mt-2.5 leading-relaxed">
+                                    京都宇治一番茶手刷濃郁抹茶，交織濃醇小農鮮乳與慢熬蜜紅豆，入口綿密回甘。
+                                </p>
+                                <div class="mt-3 flex justify-end">
+                                    <button onclick="event.stopPropagation(); openOrderModal('紅豆抹茶拿鐵')" class="px-3.5 py-1.5 rounded-full bg-citrus-500 hover:bg-citrus-600 text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm">
+                                        <i class="fa-solid fa-plus"></i><span>加入預訂</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Drink 2 -->
+                            <div id="card-oolong" data-category="tea" onclick="highlightDrink('oolong')" class="drink-card cursor-pointer p-5 rounded-2xl bg-ocean-50/85 hover:bg-white border border-ocean-100 transition-all">
+                                <div class="flex justify-between items-start gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-7 h-7 rounded-full bg-ocean-500 text-white font-bold text-xs flex items-center justify-center shrink-0">2</span>
+                                        <div>
+                                            <h3 class="font-extrabold text-lg text-ocean-deep">高山冷泡烏龍</h3>
+                                            <p class="text-xs text-ocean-600 font-bold">原葉冷泡 · 建議：無糖 / 微冰</p>
+                                        </div>
+                                    </div>
+                                    <span class="font-black text-lg text-citrus-600">NT$ 60</span>
+                                </div>
+                                <p class="text-slate-600 text-xs sm:text-sm mt-2.5 leading-relaxed">
+                                    嚴選台灣高山原葉烏龍，12小時低溫冷萃鎖住清雅蘭花香，琥珀色茶湯純淨甘醇。
+                                </p>
+                                <div class="mt-3 flex justify-end">
+                                    <button onclick="event.stopPropagation(); openOrderModal('高山冷泡烏龍')" class="px-3.5 py-1.5 rounded-full bg-citrus-500 hover:bg-citrus-600 text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm">
+                                        <i class="fa-solid fa-plus"></i><span>加入預訂</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Drink 3 -->
+                            <div id="card-mango" data-category="fruit" onclick="highlightDrink('mango')" class="drink-card cursor-pointer p-5 rounded-2xl bg-ocean-50/85 hover:bg-white border border-ocean-100 transition-all">
+                                <div class="flex justify-between items-start gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-7 h-7 rounded-full bg-citrus-500 text-white font-bold text-xs flex items-center justify-center shrink-0">3</span>
+                                        <div>
+                                            <h3 class="font-extrabold text-lg text-ocean-deep">鮮芒百香冰沙</h3>
+                                            <p class="text-xs text-citrus-600 font-bold">鮮果特調 · 建議：黃金比例</p>
+                                        </div>
+                                    </div>
+                                    <span class="font-black text-lg text-citrus-600">NT$ 90</span>
+                                </div>
+                                <p class="text-slate-600 text-xs sm:text-sm mt-2.5 leading-relaxed">
+                                    現打愛文芒果綿密冰沙鋪滿新鮮果肉，淋上酸香埔里百香果原汁，熱帶陽光滿溢舌尖。
+                                </p>
+                                <div class="mt-3 flex justify-end">
+                                    <button onclick="event.stopPropagation(); openOrderModal('鮮芒百香冰沙')" class="px-3.5 py-1.5 rounded-full bg-citrus-500 hover:bg-citrus-600 text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm">
+                                        <i class="fa-solid fa-plus"></i><span>加入預訂</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SHOWCASE SERIES 2: Gemini_Generated_Image_abq96yabq96yabq9.jpg -->
+                <div id="series-block-2" class="glass-panel rounded-[2.25rem] p-6 sm:p-10 menu-reveal">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <!-- 3 Drink Cards for Series 2 -->
+                        <div class="lg:col-span-5 space-y-4 order-2 lg:order-1">
+                            <!-- Drink 4 -->
+                            <div id="card-fruit" data-category="fruit" onclick="highlightDrink('fruit')" class="drink-card cursor-pointer p-5 rounded-2xl bg-ocean-50/85 hover:bg-white border border-ocean-100 transition-all">
+                                <div class="flex justify-between items-start gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-7 h-7 rounded-full bg-citrus-500 text-white font-bold text-xs flex items-center justify-center shrink-0">4</span>
+                                        <div>
+                                            <h3 class="font-extrabold text-lg text-ocean-deep">鮮橙蘋果水果茶</h3>
+                                            <p class="text-xs text-citrus-600 font-bold">鮮果特調 · 店內人氣 TOP 1</p>
+                                        </div>
+                                    </div>
+                                    <span class="font-black text-lg text-citrus-600">NT$ 80</span>
+                                </div>
+                                <p class="text-slate-600 text-xs sm:text-sm mt-2.5 leading-relaxed">
+                                    呼應品牌 Logo 的經典招牌！新鮮香吉士切片與脆甜富士蘋果丁融入清香四季春，果韻飽滿。
+                                </p>
+                                <div class="mt-3 flex justify-end">
+                                    <button onclick="event.stopPropagation(); openOrderModal('鮮橙蘋果水果茶')" class="px-3.5 py-1.5 rounded-full bg-citrus-500 hover:bg-citrus-600 text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm">
+                                        <i class="fa-solid fa-plus"></i><span>加入預訂</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Drink 5 -->
+                            <div id="card-boba" data-category="cream" onclick="highlightDrink('boba')" class="drink-card cursor-pointer p-5 rounded-2xl bg-ocean-50/85 hover:bg-white border border-ocean-100 transition-all">
+                                <div class="flex justify-between items-start gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-7 h-7 rounded-full bg-amber-600 text-white font-bold text-xs flex items-center justify-center shrink-0">5</span>
+                                        <div>
+                                            <h3 class="font-extrabold text-lg text-ocean-deep">黑糖波霸厚奶蓋</h3>
+                                            <p class="text-xs text-amber-600 font-bold">醇厚奶蓋 · 手炒黑糖蜜漬珍珠</p>
+                                        </div>
+                                    </div>
+                                    <span class="font-black text-lg text-citrus-600">NT$ 75</span>
+                                </div>
+                                <p class="text-slate-600 text-xs sm:text-sm mt-2.5 leading-relaxed">
+                                    古法手炒黑糖慢火蜜漬 Q 彈波霸，搭配錫蘭紅茶拿鐵與綿密海鹽厚奶蓋，香濃滑順。
+                                </p>
+                                <div class="mt-3 flex justify-end">
+                                    <button onclick="event.stopPropagation(); openOrderModal('黑糖波霸厚奶蓋')" class="px-3.5 py-1.5 rounded-full bg-citrus-500 hover:bg-citrus-600 text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm">
+                                        <i class="fa-solid fa-plus"></i><span>加入預訂</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Drink 6 -->
+                            <div id="card-fizz" data-category="sparkling" onclick="highlightDrink('fizz')" class="drink-card cursor-pointer p-5 rounded-2xl bg-ocean-50/85 hover:bg-white border border-ocean-100 transition-all">
+                                <div class="flex justify-between items-start gap-3">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-7 h-7 rounded-full bg-rose-500 text-white font-bold text-xs flex items-center justify-center shrink-0">6</span>
+                                        <div>
+                                            <h3 class="font-extrabold text-lg text-ocean-deep">覆盆莓青檸氣泡飲</h3>
+                                            <p class="text-xs text-rose-600 font-bold">氣泡飲 · 海洋微氣泡特調</p>
+                                        </div>
+                                    </div>
+                                    <span class="font-black text-lg text-citrus-600">NT$ 75</span>
+                                </div>
+                                <p class="text-slate-600 text-xs sm:text-sm mt-2.5 leading-relaxed">
+                                    酸甜紅寶石覆盆莓果泥與屏東鮮榨綠檸檬，注入細緻微氣泡與現摘薄荷葉，清爽暢快。
+                                </p>
+                                <div class="mt-3 flex justify-end">
+                                    <button onclick="event.stopPropagation(); openOrderModal('覆盆莓青檸氣泡飲')" class="px-3.5 py-1.5 rounded-full bg-citrus-500 hover:bg-citrus-600 text-white text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm">
+                                        <i class="fa-solid fa-plus"></i><span>加入預訂</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Photo Frame for Gemini_Generated_Image_abq96yabq96yabq9.jpg -->
+                        <div class="lg:col-span-7 relative rounded-2xl overflow-hidden shadow-xl border-2 border-ocean-100 bg-ocean-50 order-1 lg:order-2">
+                            <img data-asset="series2" src="Gemini_Generated_Image_abq96yabq96yabq9.jpg" alt="4. 鮮橙蘋果水果茶、5. 黑糖波霸厚奶蓋、6. 覆盆莓青檸氣泡飲" class="showcase-photo aspect-[16/10] sm:h-[440px]" onerror="handleImageFallback(this, 'series2')">
+                            
+                            <!-- Placeholder prompt shown ONLY if local file cannot be read in isolated preview -->
+                            <div id="placeholder-series2" class="hidden absolute inset-0 bg-gradient-to-br from-ocean-50 via-white to-orange-50 flex flex-col items-center justify-center p-6 text-center">
+                                <div class="w-14 h-14 rounded-2xl bg-citrus-100 text-citrus-600 flex items-center justify-center text-2xl mb-3">
+                                    <i class="fa-regular fa-image"></i>
+                                </div>
+                                <p class="font-extrabold text-ocean-deep text-base">飲品展示圖 2（Gemini_Generated_Image_abq96yabq96yabq9.jpg）</p>
+                                <p class="text-xs text-slate-500 mt-1 max-w-sm">線上沙盒無法直接讀取您的本機資料夾，請點擊下方按鈕載入您的照片，或下載 HTML 與圖片放於同資料夾即可自動顯示。</p>
+                                <button onclick="document.getElementById('local-asset-picker').click()" class="mt-4 px-5 py-2.5 rounded-full bg-ocean-600 hover:bg-ocean-500 text-white text-xs font-bold shadow">
+                                    選取本機圖片預覽
+                                </button>
+                            </div>
+
+                            <div class="photo-overlay-ui absolute inset-0 bg-gradient-to-t from-ocean-deep/65 via-transparent to-transparent pointer-events-none"></div>
+
+                            <!-- Hotspot 4: 鮮橙蘋果水果茶 (Left) -->
+                            <button onclick="highlightDrink('fruit')" style="left: 28%; top: 55%;" class="photo-overlay-ui hotspot-pulse absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-citrus-500 border-2 border-white text-white font-black text-sm flex items-center justify-center shadow-xl hover:scale-110 transition-transform" title="4. 鮮橙蘋果水果茶">
+                                4
+                            </button>
+                            <!-- Hotspot 5: 黑糖波霸厚奶蓋 (Center) -->
+                            <button onclick="highlightDrink('boba')" style="left: 50%; top: 58%;" class="photo-overlay-ui hotspot-pulse absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-amber-600 border-2 border-white text-white font-black text-sm flex items-center justify-center shadow-xl hover:scale-110 transition-transform" title="5. 黑糖波霸厚奶蓋">
+                                5
+                            </button>
+                            <!-- Hotspot 6: 覆盆莓青檸氣泡飲 (Right) -->
+                            <button onclick="highlightDrink('fizz')" style="left: 72%; top: 56%;" class="photo-overlay-ui hotspot-pulse absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-rose-500 border-2 border-white text-white font-black text-sm flex items-center justify-center shadow-xl hover:scale-110 transition-transform" title="6. 覆盆莓青檸氣泡飲">
+                                6
+                            </button>
+
+                            <div class="photo-overlay-ui absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-white">
+                                <span class="px-3.5 py-1.5 rounded-full bg-ocean-deep/75 backdrop-blur-md font-semibold">陽光鮮果與醇厚歐蕾系列</span>
+                                <span class="hidden sm:inline px-3 py-1.5 rounded-full bg-white/25 backdrop-blur-md">點擊數字查看風味筆記</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: STORE INFO, OPENING HOURS & RESERVATION CTA (地址和開店時間 & 預訂按鈕) -->
+        <section id="store" class="min-h-[85vh] flex flex-col justify-between pt-20 pb-10 px-4 sm:px-8 relative">
+            <div class="max-w-5xl mx-auto w-full my-auto interactive-area store-reveal">
+                <div class="glass-panel rounded-[2.5rem] p-8 sm:p-14 text-center relative overflow-hidden border border-ocean-200">
+                    <div class="absolute inset-0 bg-gradient-to-br from-ocean-50/70 via-white/40 to-orange-50/60 pointer-events-none"></div>
+
+                    <div class="relative z-10 flex flex-col items-center">
+                        <!-- Logo Lockup -->
+                        <div class="w-24 h-24 rounded-full bg-white p-2.5 flex items-center justify-center shadow-lg mb-5 border-2 border-ocean-100">
+                            <img data-asset="logo" src="Gemini_Generated_Image_2j5y4n2j5y4n2j5y.jpg" alt="67飲料店 Logo" class="w-full h-full object-contain logo-blend" onerror="handleImageFallback(this, 'logo')">
+                        </div>
+
+                        <span class="text-ocean-600 text-xs font-extrabold tracking-[0.25em] uppercase mb-2">STORE & HOURS · 門市資訊</span>
+                        <h2 class="text-3xl sm:text-5xl font-black text-ocean-deep mb-4">
+                            海風吹拂處，與 67 相遇
+                        </h2>
+                        <p class="text-slate-600 max-w-lg text-sm sm:text-base mb-10">
+                            歡迎親臨高雄海濱門市品味現萃果茶，或提前線上預訂免排隊，到店即刻領取清涼特調。
+                        </p>
+
+                        <!-- Store Details Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-3xl mb-10 text-left">
+                            <!-- Address Card -->
+                            <div class="p-6 rounded-2xl bg-ocean-50/90 border border-ocean-100 flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-2xl bg-ocean-100 text-ocean-600 flex items-center justify-center text-xl shrink-0">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-ocean-600 font-extrabold uppercase tracking-wider mb-1">門市地址</div>
+                                    <div class="text-ocean-deep font-black text-lg">高雄市前鎮區海濱路 67 號</div>
+                                    <p class="text-slate-500 text-xs mt-1">67 Harbor Blvd, Cianjhen Dist., Kaohsiung</p>
+                                    <button onclick="copyAddress()" class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-citrus-600 hover:text-citrus-500 transition-colors">
+                                        <i class="fa-regular fa-copy"></i>
+                                        <span id="copy-text">複製門市地址</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Opening Hours Card -->
+                            <div class="p-6 rounded-2xl bg-ocean-50/90 border border-ocean-100 flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-2xl bg-citrus-100 text-citrus-600 flex items-center justify-center text-xl shrink-0">
+                                    <i class="fa-regular fa-clock"></i>
+                                </div>
+                                <div>
+                                    <div class="text-xs text-citrus-600 font-extrabold uppercase tracking-wider mb-1">開店時間</div>
+                                    <div class="text-ocean-deep font-black text-lg">週一至週日 10:00 – 22:00</div>
+                                    <p class="text-slate-500 text-xs mt-1">每日新鮮備料 · 預訂專線 (07) 821-6767</p>
+                                    <div class="mt-3 inline-flex items-center gap-2 text-xs font-bold text-botanical-600">
+                                        <span class="w-2 h-2 rounded-full bg-botanical-500 animate-pulse"></span>
+                                        <span>今日正常營業中 · 歡迎線上預訂</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Prominent Reservation CTA Button -->
+                        <button onclick="openOrderModal()" class="group relative inline-flex items-center gap-3 px-10 py-5 rounded-full bg-gradient-to-r from-citrus-500 via-orange-500 to-amber-500 hover:from-citrus-400 hover:to-amber-400 text-white font-black text-lg sm:text-xl shadow-2xl shadow-citrus-500/40 transition-all transform hover:scale-105 active:scale-95">
+                            <i class="fa-solid fa-bag-shopping text-xl group-hover:rotate-12 transition-transform"></i>
+                            <span>立即線上預訂 · 到店免排隊</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="max-w-7xl mx-auto w-full pt-10 mt-12">
+                <div class="glass-panel rounded-full px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-600 interactive-area">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-7 h-7 rounded-full bg-white p-0.5 flex items-center justify-center overflow-hidden border border-ocean-100">
+                            <img data-asset="logo" src="Gemini_Generated_Image_2j5y4n2j5y4n2j5y.jpg" alt="67飲料店" class="w-full h-full object-contain logo-blend" onerror="handleImageFallback(this, 'logo')">
+                        </div>
+                        <span class="font-semibold">© 2026 67飲料店 (67 Beverage Lab). All Rights Reserved.</span>
+                    </div>
+                    <div class="flex items-center gap-6 font-bold text-ocean-800">
+                        <a href="#hero" class="hover:text-ocean-600 transition-colors">回到頂部</a>
+                        <a href="#story" class="hover:text-ocean-600 transition-colors">品牌故事</a>
+                        <a href="#menu" class="hover:text-ocean-600 transition-colors">招牌飲品</a>
+                    </div>
+                </div>
+            </footer>
+        </section>
+
+    </main>
+
+    <!-- INTERACTIVE ONLINE RESERVATION / PRE-ORDER MODAL -->
+    <div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-ocean-deep/80 backdrop-blur-md">
+        <div class="glass-panel-light text-slate-800 w-full max-w-lg rounded-3xl p-6 sm:p-8 relative shadow-2xl transform transition-all max-h-[90vh] overflow-y-auto">
+            <!-- Close Button -->
+            <button onclick="closeOrderModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-200/90 hover:bg-slate-300 text-slate-600 flex items-center justify-center transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Modal Header -->
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-white border border-ocean-200 p-1.5 flex items-center justify-center shadow-sm">
+                    <img data-asset="logo" src="Gemini_Generated_Image_2j5y4n2j5y4n2j5y.jpg" alt="67飲料店" class="w-full h-full object-contain logo-blend" onerror="handleImageFallback(this, 'logo')">
+                </div>
+                <div>
+                    <h3 class="text-xl font-black text-slate-900">67飲料店 · 線上快速預訂</h3>
+                    <p class="text-xs text-slate-500">高雄市前鎮區海濱路 67 號 · 到店免排隊</p>
+                </div>
+            </div>
+
+            <!-- Order Form -->
+            <form id="order-form" onsubmit="submitOrder(event)" class="space-y-4">
+                <!-- Drink Selection -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">選擇飲品</label>
+                    <select id="drink-select" onchange="updateTotal()" class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-500">
+                        <option value="鮮橙蘋果水果茶" data-price="80">鮮橙蘋果水果茶 — NT$ 80</option>
+                        <option value="紅豆抹茶拿鐵" data-price="85">紅豆抹茶拿鐵 — NT$ 85</option>
+                        <option value="高山冷泡烏龍" data-price="60">高山冷泡烏龍 — NT$ 60</option>
+                        <option value="鮮芒百香冰沙" data-price="90">鮮芒百香冰沙 — NT$ 90</option>
+                        <option value="黑糖波霸厚奶蓋" data-price="75">黑糖波霸厚奶蓋 — NT$ 75</option>
+                        <option value="覆盆莓青檸氣泡飲" data-price="75">覆盆莓青檸氣泡飲 — NT$ 75</option>
+                    </select>
+                </div>
+
+                <!-- Sugar & Ice Grid -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">甜度選擇</label>
+                        <select id="sugar-select" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-500">
+                            <option value="黃金比例 (推薦)">黃金比例 (推薦)</option>
+                            <option value="微糖 (3分)">微糖 (3分)</option>
+                            <option value="半糖 (5分)">半糖 (5分)</option>
+                            <option value="無糖">無糖</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">冰塊選擇</label>
+                        <select id="ice-select" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-500">
+                            <option value="少冰 (推薦)">少冰 (推薦)</option>
+                            <option value="微冰">微冰</option>
+                            <option value="正常冰">正常冰</option>
+                            <option value="去冰">去冰</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Quantity & Pickup Time -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">杯數</label>
+                        <div class="flex items-center border border-slate-300 rounded-xl bg-white overflow-hidden">
+                            <button type="button" onclick="changeQty(-1)" class="px-3.5 py-2.5 text-slate-600 hover:bg-slate-100 font-bold">-</button>
+                            <input id="qty-input" type="number" value="1" min="1" max="30" readonly class="w-full text-center text-sm font-bold text-slate-800 focus:outline-none">
+                            <button type="button" onclick="changeQty(1)" class="px-3.5 py-2.5 text-slate-600 hover:bg-slate-100 font-bold">+</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">預計取餐時間</label>
+                        <select id="time-select" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-500">
+                            <option value="15 分鐘後自取">15 分鐘後自取</option>
+                            <option value="30 分鐘後自取">30 分鐘後自取</option>
+                            <option value="45 分鐘後自取">45 分鐘後自取</option>
+                            <option value="1 小時後自取">1 小時後自取</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Customer Info -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">訂購人稱呼</label>
+                        <input id="customer-name" type="text" required placeholder="例如：林小姐" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">聯絡電話</label>
+                        <input id="customer-phone" type="tel" required placeholder="0912-345-678" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-500">
+                    </div>
+                </div>
+
+                <!-- Total & Submit -->
+                <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs text-slate-500 block">預估總金額 (到店付款)</span>
+                        <span id="order-total" class="text-2xl font-black text-ocean-600">NT$ 80</span>
+                    </div>
+                    <button type="submit" class="px-7 py-3.5 rounded-full bg-gradient-to-r from-citrus-500 to-citrus-600 hover:from-citrus-400 hover:to-citrus-500 text-white font-bold text-sm shadow-lg shadow-citrus-500/30 transition-all transform active:scale-95">
+                        確認送出預訂
+                    </button>
+                </div>
+            </form>
+
+            <!-- Order Confirmation Receipt View -->
+            <div id="order-success" class="hidden text-center py-6 space-y-4">
+                <div class="w-16 h-16 rounded-full bg-botanical-100 text-botanical-600 flex items-center justify-center text-3xl mx-auto animate-bounce">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h4 class="text-2xl font-black text-slate-900">預訂已成功送出！</h4>
+                <div class="bg-slate-100 border border-slate-200 p-4 rounded-2xl text-left space-y-1.5">
+                    <div class="text-xs font-bold text-ocean-600 uppercase tracking-wider">取餐單號 #<span id="order-number">6708</span></div>
+                    <p id="order-summary-text" class="text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+                <p class="text-xs text-slate-500">門市地址：高雄市前鎮區海濱路 67 號</p>
+                <button onclick="resetAndCloseModal()" class="mt-2 px-8 py-3 rounded-full bg-ocean-600 hover:bg-ocean-500 text-white font-bold text-sm transition-colors">
+                    完成並返回網站
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-banner" class="fixed bottom-6 right-6 z-50 hidden items-center gap-3 px-5 py-3.5 rounded-2xl glass-panel text-white text-sm font-medium shadow-2xl">
+        <i class="fa-solid fa-circle-check text-botanical-400 text-lg"></i>
+        <span id="toast-message">已複製地址到剪貼簿！</span>
+    </div>
+
+    <!-- Resilient Image Fallback, WebGL Liquid Ocean Shader & GSAP Scrollytelling -->
+    <script>
+        /**
+         * 0. STRICT ASSET MAPPING (NO RANDOM UNSPLASH STOCK IMAGES)
+         * Maps the user's exact 3 filenames. If running inside an isolated sandbox where
+         * local files cannot be served over HTTP, the logo renders an exact vector match
+         * while the two drink frames show a clean prompt to select the local files.
+         */
+        function handleImageFallback(imgElement, type) {
+            imgElement.onerror = null;
+            if (type === 'logo') {
+                const svgLogo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+                    <defs>
+                        <linearGradient id="cupGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f97316"/>
+                            <stop offset="55%" stop-color="#22c55e"/>
+                            <stop offset="100%" stop-color="#0ea5e9"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="200" height="200" fill="#ffffff"/>
+                    <path d="M96 68 L104 34 L124 27" fill="none" stroke="#16a34a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M64 68 A36 34 0 0 1 136 68" fill="none" stroke="url(#cupGrad)" stroke-width="7"/>
+                    <rect x="56" y="68" width="88" height="10" rx="5" fill="url(#cupGrad)"/>
+                    <path d="M62 78 L70 156 Q72 170 86 170 L114 170 Q128 170 130 156 L138 78" fill="none" stroke="url(#cupGrad)" stroke-width="7" stroke-linejoin="round"/>
+                    <path d="M72 95 Q92 92 94 114 Q74 116 72 95 Z" fill="#22c55e"/>
+                    <path d="M98 110 Q114 100 112 118 Q98 122 98 110 Z" fill="#16a34a"/>
+                    <circle cx="106" cy="134" r="18" fill="#f97316"/>
+                    <circle cx="106" cy="134" r="13" fill="#fff7ed"/>
+                    <circle cx="106" cy="134" r="10" fill="#fb923c"/>
+                    <path d="M96 134 L116 134 M106 124 L106 144 M99 127 L113 141 M113 127 L99 141" stroke="#fff7ed" stroke-width="1.8"/>
+                    <path d="M76 138 A16 16 0 0 0 98 158 L84 146 Z" fill="#ea580c"/>
+                    <path d="M114 104 Q130 96 128 114 Q120 120 112 116 Z" fill="#38bdf8"/>
+                    <circle cx="84" cy="44" r="5" fill="#38bdf8"/>
+                    <circle cx="94" cy="26" r="3.5" fill="#2dd4bf"/>
+                </svg>`;
+                imgElement.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgLogo);
+            } else if (type === 'series1') {
+                imgElement.style.opacity = '0';
+                const ph = document.getElementById('placeholder-series1');
+                if (ph) ph.classList.remove('hidden');
+            } else if (type === 'series2') {
+                imgElement.style.opacity = '0';
+                const ph = document.getElementById('placeholder-series2');
+                if (ph) ph.classList.remove('hidden');
+            }
+        }
+
+        function handleLocalFilesSelected(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+
+            let matchedCount = 0;
+            files.forEach((file) => {
+                const url = URL.createObjectURL(file);
+                const name = file.name.toLowerCase();
+
+                if (name.includes('2j5y4n') || name.includes('logo')) {
+                    document.querySelectorAll('img[data-asset="logo"]').forEach(img => {
+                        img.style.opacity = '1';
+                        img.src = url;
+                    });
+                    matchedCount++;
+                } else if (name.includes('uzoi24')) {
+                    document.querySelectorAll('img[data-asset="series1"]').forEach(img => {
+                        img.style.opacity = '1';
+                        img.src = url;
+                    });
+                    const ph1 = document.getElementById('placeholder-series1');
+                    if (ph1) ph1.classList.add('hidden');
+                    matchedCount++;
+                } else if (name.includes('abq96y')) {
+                    document.querySelectorAll('img[data-asset="series2"]').forEach(img => {
+                        img.style.opacity = '1';
+                        img.src = url;
+                    });
+                    const ph2 = document.getElementById('placeholder-series2');
+                    if (ph2) ph2.classList.add('hidden');
+                    matchedCount++;
+                } else if (files.length === 3) {
+                    const idx = files.indexOf(file);
+                    const targetKey = idx === 0 ? 'logo' : idx === 1 ? 'series1' : 'series2';
+                    document.querySelectorAll(`img[data-asset="${targetKey}"]`).forEach(img => {
+                        img.style.opacity = '1';
+                        img.src = url;
+                    });
+                    if (targetKey === 'series1') {
+                        const ph1 = document.getElementById('placeholder-series1');
+                        if (ph1) ph1.classList.add('hidden');
+                    }
+                    if (targetKey === 'series2') {
+                        const ph2 = document.getElementById('placeholder-series2');
+                        if (ph2) ph2.classList.add('hidden');
+                    }
+                    matchedCount++;
+                }
+            });
+
+            if (matchedCount > 0) {
+                showToast(`已成功載入 ${matchedCount} 張本機圖片至預覽畫面！`);
+            } else {
+                showToast('請同時選取您的 3 張圖片（Logo 與 2 張飲品照）進行套用。');
+            }
+            event.target.value = '';
+        }
+
+        /**
+         * 1. NATIVE WEBGL INTERACTIVE LIQUID OCEAN SHADER
+         * Renders a serene, sun-dappled ocean surface matching the brand's cerulean-teal-citrus palette
+         * with real-time concentric ripples on mouse move / click / touch.
+         */
+        (function initWebGLOcean() {
+            const canvas = document.getElementById('ocean-canvas');
+            const gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+            
+            if (!gl) {
+                canvas.style.background = 'radial-gradient(circle at 50% 30%, #0ea5e9, #082f49)';
+                return;
+            }
+
+            const vertexShaderSource = `
+                attribute vec2 a_position;
+                void main() {
+                    gl_Position = vec4(a_position, 0.0, 1.0);
+                }
+            `;
+
+            const fragmentShaderSource = `
+                precision highp float;
+                uniform vec2 u_resolution;
+                uniform float u_time;
+                uniform float u_scroll;
+                uniform vec4 u_ripples[14];
+
+                float hash(vec2 p) {
+                    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+                }
+
+                float noise(vec2 p) {
+                    vec2 i = floor(p);
+                    vec2 f = fract(p);
+                    vec2 u = f * f * (3.0 - 2.0 * f);
+                    return mix(
+                        mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+                        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+                        u.y
+                    );
+                }
+
+                float oceanHeight(vec2 uv, float t) {
+                    float h = 0.0;
+                    h += sin(uv.x * 4.2 + t * 1.05) * cos(uv.y * 3.6 - t * 0.85) * 0.35;
+                    h += sin((uv.x * 0.7 + uv.y * 0.7) * 6.8 - t * 1.35) * 0.2;
+                    h += noise(uv * 5.2 + vec2(t * 0.32, -t * 0.24)) * 0.35;
+                    h += noise(uv * 10.5 - vec2(t * 0.48, t * 0.38)) * 0.15;
+
+                    float aspect = u_resolution.x / u_resolution.y;
+                    vec2 aspectUV = vec2(uv.x * aspect, uv.y);
+
+                    for (int i = 0; i < 14; i++) {
+                        vec4 r = u_ripples[i];
+                        if (r.w > 0.0) {
+                            float age = t - r.z;
+                            if (age > 0.0 && age < 3.6) {
+                                vec2 rPos = vec2(r.x * aspect, r.y);
+                                float dist = distance(aspectUV, rPos);
+                                float radius = age * 0.42;
+                                float band = exp(-pow((dist - radius) * 13.5, 2.0));
+                                float decay = exp(-age * 1.3) * r.w;
+                                float wave = sin((dist - radius) * 46.0) * band * decay;
+                                h += wave * 0.9;
+                            }
+                        }
+                    }
+                    return h;
+                }
+
+                void main() {
+                    vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+                    float t = u_time;
+
+                    vec2 eps = vec2(0.004, 0.004);
+                    float h0 = oceanHeight(uv, t);
+                    float hx = oceanHeight(uv + vec2(eps.x, 0.0), t);
+                    float hy = oceanHeight(uv + vec2(0.0, eps.y), t);
+
+                    vec3 normal = normalize(vec3((h0 - hx) * 2.25, (h0 - hy) * 2.25, 1.0));
+
+                    vec3 lightDir = normalize(vec3(0.45, 0.65, 0.85));
+                    float diff = max(dot(normal, lightDir), 0.0);
+                    float spec = pow(max(dot(reflect(-lightDir, normal), vec3(0.0, 0.0, 1.0)), 0.0), 36.0);
+
+                    vec3 deepAbyss   = vec3(0.031, 0.184, 0.286); // #082f49
+                    vec3 oceanTeal   = vec3(0.055, 0.647, 0.914); // #0ea5e9
+                    vec3 aquaFoam    = vec3(0.220, 0.741, 0.973); // #38bdf8
+                    vec3 citrusSun   = vec3(0.976, 0.451, 0.086); // #f97316
+
+                    float scrollMix = clamp(u_scroll, 0.0, 1.0);
+                    vec3 baseWater = mix(oceanTeal, vec3(0.729, 0.902, 0.992), scrollMix * 0.72);
+
+                    vec3 color = mix(deepAbyss, baseWater, diff * 0.85 + 0.25);
+                    
+                    float caustic = smoothstep(0.55, 0.92, h0);
+                    color += aquaFoam * caustic * (0.28 - scrollMix * 0.1);
+
+                    color += mix(vec3(0.90, 0.98, 1.0), citrusSun, 0.22) * spec * 0.65;
+
+                    float distCenter = distance(uv, vec2(0.5, 0.5));
+                    color *= smoothstep(1.22, 0.22, distCenter);
+
+                    gl_FragColor = vec4(color, 1.0);
+                }
+            `;
+
+            function compileShader(type, source) {
+                const shader = gl.createShader(type);
+                gl.shaderSource(shader, source);
+                gl.compileShader(shader);
+                if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+                    gl.deleteShader(shader);
+                    return null;
+                }
+                return shader;
+            }
+
+            const vs = compileShader(gl.VERTEX_SHADER, vertexShaderSource);
+            const fs = compileShader(gl.FRAGMENT_SHADER, fragmentShaderSource);
+            const program = gl.createProgram();
+            gl.attachShader(program, vs);
+            gl.attachShader(program, fs);
+            gl.linkProgram(program);
+            gl.useProgram(program);
+
+            const posBuffer = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+                -1, -1,  1, -1, -1,  1,
+                -1,  1,  1, -1,  1,  1
+            ]), gl.STATIC_DRAW);
+
+            const posLoc = gl.getAttribLocation(program, 'a_position');
+            gl.enableVertexAttribArray(posLoc);
+            gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+            const resLoc = gl.getUniformLocation(program, 'u_resolution');
+            const timeLoc = gl.getUniformLocation(program, 'u_time');
+            const scrollLoc = gl.getUniformLocation(program, 'u_scroll');
+            const ripplesLoc = gl.getUniformLocation(program, 'u_ripples');
+
+            const MAX_RIPPLES = 14;
+            const ripples = new Float32Array(MAX_RIPPLES * 4);
+            let rippleIndex = 0;
+            let lastRippleTime = 0;
+            let startTime = performance.now();
+
+            function addRipple(clientX, clientY, intensity = 1.0) {
+                const now = (performance.now() - startTime) / 1000;
+                const x = clientX / window.innerWidth;
+                const y = 1.0 - (clientY / window.innerHeight);
+
+                const base = rippleIndex * 4;
+                ripples[base] = x;
+                ripples[base + 1] = y;
+                ripples[base + 2] = now;
+                ripples[base + 3] = intensity;
+
+                rippleIndex = (rippleIndex + 1) % MAX_RIPPLES;
+            }
+
+            window.addEventListener('mousemove', (e) => {
+                const now = performance.now();
+                if (now - lastRippleTime > 50) {
+                    addRipple(e.clientX, e.clientY, 0.9);
+                    lastRippleTime = now;
+                }
+            }, { passive: true });
+
+            window.addEventListener('mousedown', (e) => {
+                addRipple(e.clientX, e.clientY, 1.5);
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    const now = performance.now();
+                    if (now - lastRippleTime > 60) {
+                        addRipple(e.touches[0].clientX, e.touches[0].clientY, 1.05);
+                        lastRippleTime = now;
+                    }
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    addRipple(e.touches[0].clientX, e.touches[0].clientY, 1.45);
+                }
+            }, { passive: true });
+
+            function resizeCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = window.innerWidth * dpr;
+                canvas.height = window.innerHeight * dpr;
+                gl.viewport(0, 0, canvas.width, canvas.height);
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            setTimeout(() => {
+                addRipple(window.innerWidth * 0.5, window.innerHeight * 0.42, 1.3);
+            }, 250);
+
+            function render() {
+                const elapsed = (performance.now() - startTime) / 1000;
+                const maxScroll = Math.max(document.body.scrollHeight - window.innerHeight, 1);
+                const scrollNorm = window.scrollY / maxScroll;
+
+                gl.uniform2f(resLoc, canvas.width, canvas.height);
+                gl.uniform1f(timeLoc, elapsed);
+                gl.uniform1f(scrollLoc, scrollNorm);
+                gl.uniform4fv(ripplesLoc, ripples);
+
+                gl.drawArrays(gl.TRIANGLES, 0, 6);
+                requestAnimationFrame(render);
+            }
+
+            if (document.readyState === 'complete') {
+                render();
+            } else {
+                window.addEventListener('load', render);
+            }
+        })();
+
+        /**
+         * 2. LENIS SMOOTH SCROLL + GSAP SCROLLTRIGGER ONE-TAKE CHOREOGRAPHY
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof Lenis !== 'undefined') {
+                const lenis = new Lenis({
+                    duration: 1.15,
+                    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                    smoothWheel: true
+                });
+                function raf(time) {
+                    lenis.raf(time);
+                    requestAnimationFrame(raf);
+                }
+                requestAnimationFrame(raf);
+            }
+
+            if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+                gsap.registerPlugin(ScrollTrigger);
+
+                gsap.from('.hero-stagger', {
+                    y: 24,
+                    duration: 0.9,
+                    stagger: 0.12,
+                    ease: 'power3.out',
+                    clearProps: 'transform'
+                });
+
+                gsap.from('.story-reveal', {
+                    scrollTrigger: {
+                        trigger: '#story',
+                        start: 'top 85%',
+                        once: true
+                    },
+                    y: 32,
+                    duration: 0.85,
+                    stagger: 0.15,
+                    ease: 'power2.out',
+                    clearProps: 'transform'
+                });
+
+                gsap.utils.toArray('.menu-reveal').forEach((elem) => {
+                    gsap.from(elem, {
+                        scrollTrigger: {
+                            trigger: elem,
+                            start: 'top 88%',
+                            once: true
+                        },
+                        y: 32,
+                        duration: 0.85,
+                        ease: 'power2.out',
+                        clearProps: 'transform'
+                    });
+                });
+
+                gsap.from('.store-reveal', {
+                    scrollTrigger: {
+                        trigger: '#store',
+                        start: 'top 85%',
+                        once: true
+                    },
+                    y: 28,
+                    duration: 0.85,
+                    ease: 'power2.out',
+                    clearProps: 'transform'
+                });
+            }
+        });
+
+        /**
+         * 3. INTERACTIVE CATEGORY FILTERING, DRINK HIGHLIGHTING & RESERVATION MODAL
+         */
+        function filterCategory(category, btnEl) {
+            document.querySelectorAll('.cat-tab').forEach(btn => {
+                btn.classList.remove('active', 'bg-gradient-to-r', 'from-ocean-500', 'to-ocean-600', 'text-white', 'shadow-lg', 'shadow-ocean-500/30');
+                btn.classList.add('glass-panel', 'text-ocean-deep');
+            });
+            if (btnEl) {
+                btnEl.classList.remove('glass-panel', 'text-ocean-deep');
+                btnEl.classList.add('active', 'bg-gradient-to-r', 'from-ocean-500', 'to-ocean-600', 'text-white', 'shadow-lg', 'shadow-ocean-500/30');
+            }
+
+            const cards = document.querySelectorAll('.drink-card');
+            cards.forEach(card => {
+                const cardCat = card.getAttribute('data-category');
+                if (category === 'all' || cardCat === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            // Toggle showcase blocks based on visible cards inside each
+            const b1Visible = Array.from(document.querySelectorAll('#series-block-1 .drink-card')).some(c => c.style.display !== 'none');
+            const b2Visible = Array.from(document.querySelectorAll('#series-block-2 .drink-card')).some(c => c.style.display !== 'none');
+            document.getElementById('series-block-1').style.display = b1Visible ? 'block' : 'none';
+            document.getElementById('series-block-2').style.display = b2Visible ? 'block' : 'none';
+        }
+
+        function highlightDrink(id) {
+            // Ensure all categories are visible when clicking a hotspot
+            const allBtn = document.querySelector('.cat-tab');
+            if (allBtn && !allBtn.classList.contains('active')) {
+                filterCategory('all', allBtn);
+            }
+
+            document.querySelectorAll('.drink-card').forEach(card => {
+                card.classList.remove('ring-2', 'ring-citrus-500', 'bg-white', 'shadow-md');
+                card.classList.add('bg-ocean-50/85');
+            });
+            const target = document.getElementById('card-' + id);
+            if (target) {
+                target.classList.remove('bg-ocean-50/85');
+                target.classList.add('ring-2', 'ring-citrus-500', 'bg-white', 'shadow-md');
+                target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function openOrderModal(preselectedDrink) {
+            const modal = document.getElementById('order-modal');
+            const form = document.getElementById('order-form');
+            const successView = document.getElementById('order-success');
+
+            form.classList.remove('hidden');
+            successView.classList.add('hidden');
+
+            if (preselectedDrink) {
+                const select = document.getElementById('drink-select');
+                for (let i = 0; i < select.options.length; i++) {
+                    if (select.options[i].value === preselectedDrink) {
+                        select.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
+            updateTotal();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeOrderModal() {
+            const modal = document.getElementById('order-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function resetAndCloseModal() {
+            document.getElementById('order-form').reset();
+            document.getElementById('qty-input').value = 1;
+            updateTotal();
+            closeOrderModal();
+        }
+
+        function changeQty(delta) {
+            const input = document.getElementById('qty-input');
+            let val = parseInt(input.value, 10) || 1;
+            val = Math.min(30, Math.max(1, val + delta));
+            input.value = val;
+            updateTotal();
+        }
+
+        function updateTotal() {
+            const select = document.getElementById('drink-select');
+            const selectedOption = select.options[select.selectedIndex];
+            const price = parseInt(selectedOption.getAttribute('data-price'), 10) || 80;
+            const qty = parseInt(document.getElementById('qty-input').value, 10) || 1;
+            document.getElementById('order-total').textContent = `NT$ ${price * qty}`;
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            const drink = document.getElementById('drink-select').value;
+            const sugar = document.getElementById('sugar-select').value;
+            const ice = document.getElementById('ice-select').value;
+            const qty = document.getElementById('qty-input').value;
+            const time = document.getElementById('time-select').value;
+            const name = document.getElementById('customer-name').value;
+            const total = document.getElementById('order-total').textContent;
+
+            const randomOrderNum = '67' + Math.floor(10 + Math.random() * 90);
+            document.getElementById('order-number').textContent = randomOrderNum;
+
+            const summary = `感謝 ${name} 的預訂！您點購了「${drink}」(${sugar} / ${ice}) 共 ${qty} 杯，預計於 ${time}，總金額 ${total}。`;
+            document.getElementById('order-summary-text').textContent = summary;
+
+            document.getElementById('order-form').classList.add('hidden');
+            document.getElementById('order-success').classList.remove('hidden');
+        }
+
+        function copyAddress() {
+            const textArea = document.createElement('textarea');
+            textArea.value = '高雄市前鎮區海濱路67號';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製門市地址：高雄市前鎮區海濱路67號');
+            } catch (err) {
+                showToast('門市地址：高雄市前鎮區海濱路67號');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast(msg) {
+            const banner = document.getElementById('toast-banner');
+            document.getElementById('toast-message').textContent = msg;
+            banner.classList.remove('hidden');
+            banner.classList.add('flex');
+            setTimeout(() => {
+                banner.classList.add('hidden');
+                banner.classList.remove('flex');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
